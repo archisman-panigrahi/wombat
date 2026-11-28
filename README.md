@@ -1,4 +1,4 @@
-<img src="data/io.github.archisman_panigrahi.wombat.png"  alt="Blanket" width="64" height="64" align="left"/>
+<img src="data/io.github.archisman_panigrahi.wombat.svg"  alt="Wombat" width="64" height="64" align="left"/>
 
 # Wombat
 
