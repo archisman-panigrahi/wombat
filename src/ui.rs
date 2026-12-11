@@ -499,6 +499,110 @@ pub fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
     }
     window.add_action(&edit_custom_definitions_action);
 
+    let export_notebook_action = gio::SimpleAction::new("export-notebook", None);
+    {
+        let window = window.clone();
+        let command_history = Rc::clone(&command_history);
+        let status_label = status_label.clone();
+        let toast_overlay = toast_overlay.clone();
+        export_notebook_action.connect_activate(move |_, _| {
+            let history = command_history.borrow();
+            if history.is_empty() {
+                status_label.set_text("Nothing to export yet.");
+                toast_overlay.add_toast(adw::Toast::new("Nothing to export yet."));
+                return;
+            }
+            let mut content = String::from("# Wombat notebook\n");
+            for line in history.iter().filter(|l| !is_control_notebook_line(l)) {
+                content.push_str(line);
+                content.push('\n');
+            }
+
+            let dialog = gtk::FileChooserNative::new(
+                Some("Export Notebook"),
+                Some(&window),
+                gtk::FileChooserAction::Save,
+                Some("Save"),
+                Some("Cancel"),
+            );
+            dialog.set_modal(true);
+            dialog.set_current_name("notebook.nbt");
+            add_notebook_filter(&dialog);
+            let status_label = status_label.clone();
+            let toast_overlay = toast_overlay.clone();
+            dialog.connect_response(move |dialog, response| {
+                if response == gtk::ResponseType::Accept {
+                    if let Some(path) = dialog.file().and_then(|f| f.path()) {
+                        let msg = match fs::write(&path, content.as_bytes()) {
+                            Ok(()) => "Notebook exported.".to_string(),
+                            Err(err) => format!("Failed to export notebook: {err}"),
+                        };
+                        status_label.set_text(&msg);
+                        toast_overlay.add_toast(adw::Toast::new(&msg));
+                    }
+                }
+                dialog.destroy();
+            });
+            dialog.show();
+        });
+    }
+    window.add_action(&export_notebook_action);
+
+    let import_notebook_action = gio::SimpleAction::new("import-notebook", None);
+    {
+        let window = window.clone();
+        let submit_input = Rc::clone(&submit_input);
+        let status_label = status_label.clone();
+        let toast_overlay = toast_overlay.clone();
+        import_notebook_action.connect_activate(move |_, _| {
+            let dialog = gtk::FileChooserNative::new(
+                Some("Import Notebook"),
+                Some(&window),
+                gtk::FileChooserAction::Open,
+                Some("Open"),
+                Some("Cancel"),
+            );
+            dialog.set_modal(true);
+            add_notebook_filter(&dialog);
+            let submit_input = Rc::clone(&submit_input);
+            let status_label = status_label.clone();
+            let toast_overlay = toast_overlay.clone();
+            dialog.connect_response(move |dialog, response| {
+                if response == gtk::ResponseType::Accept {
+                    if let Some(path) = dialog.file().and_then(|f| f.path()) {
+                        let msg = match fs::read_to_string(&path) {
+                            Ok(content) => {
+                                let mut count = 0usize;
+                                for line in content.lines() {
+                                    let trimmed = line.trim();
+                                    if trimmed.is_empty()
+                                        || trimmed.starts_with('#')
+                                        || is_control_notebook_line(trimmed)
+                                    {
+                                        continue;
+                                    }
+                                    submit_input(trimmed.to_string());
+                                    count += 1;
+                                }
+                                if count == 0 {
+                                    "Notebook was empty.".to_string()
+                                } else {
+                                    format!("Imported {count} line(s) from notebook.")
+                                }
+                            }
+                            Err(err) => format!("Failed to import notebook: {err}"),
+                        };
+                        status_label.set_text(&msg);
+                        toast_overlay.add_toast(adw::Toast::new(&msg));
+                    }
+                }
+                dialog.destroy();
+            });
+            dialog.show();
+        });
+    }
+    window.add_action(&import_notebook_action);
+
     let open_units_browser_action = gio::SimpleAction::new("open-units-browser", None);
     {
         let window = window.clone();
@@ -620,6 +724,16 @@ pub fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
         "document-edit-symbolic",
         "Custom Definitions",
         edit_custom_definitions_action.clone(),
+    ));
+    sidebar_panel.append(&make_sidebar_button(
+        "document-open-symbolic",
+        "Import Notebook",
+        import_notebook_action.clone(),
+    ));
+    sidebar_panel.append(&make_sidebar_button(
+        "document-save-symbolic",
+        "Export Notebook",
+        export_notebook_action.clone(),
     ));
 
     sidebar_panel.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
@@ -1680,6 +1794,18 @@ fn next_index(index: usize, button_count: usize) -> usize {
     } else {
         (index + 1) % button_count
     }
+}
+
+fn is_control_notebook_line(line: &str) -> bool {
+    matches!(line.trim(), "quit" | "exit" | "reset" | "clear")
+}
+
+fn add_notebook_filter(dialog: &gtk::FileChooserNative) {
+    let filter = gtk::FileFilter::new();
+    filter.set_name(Some("Numbat notebook (*.nbt)"));
+    filter.add_pattern("*.nbt");
+    dialog.add_filter(&filter);
+    dialog.set_filter(&filter);
 }
 
 #[cfg(test)]
