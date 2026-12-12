@@ -45,6 +45,14 @@
   <url type="vcs-browser">https://github.com/archisman-panigrahi/wombat</url>
 
   <releases>
+    <release version="0.8.0" date="2026-12-11">
+      <description>
+        <ul>
+          <li>Updated icons</li>
+          <li>New feature: Import/Export .nbt notebooks</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.7.0" date="2026-04-29">
       <description>
         <p>Bug fixes and improvements in this release:</p>
