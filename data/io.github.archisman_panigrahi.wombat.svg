@@ -23,7 +23,7 @@
      inkscape:deskcolor="#d1d1d1"
      inkscape:zoom="1.0898438"
      inkscape:cx="222.05017"
-     inkscape:cy="331.69891"
+     inkscape:cy="332.61647"
      inkscape:window-width="2560"
      inkscape:window-height="1347"
      inkscape:window-x="0"
@@ -46,12 +46,14 @@
        gradientTransform="translate(3.671875e-6,4.0000029)">
       <stop
          stop-color="#406b89"
-         id="stop1" />
+         id="stop1"
+         offset="0"
+         style="stop-color:#406b89;stop-opacity:0.52119309;" />
       <stop
          offset="1"
          stop-color="#243d59"
          id="stop2"
-         style="stop-color:#e38759;stop-opacity:1;" />
+         style="stop-color:#014659;stop-opacity:0.73626375;" />
     </linearGradient>
     <linearGradient
        id="fur"
@@ -253,7 +255,7 @@
      id="rect5"
      style="fill:url(#background)" />
   <path
-     d="m 24.09319,371.82795 h 458 m -392,-336.74552 v 444.74552"
+     d="m 24.09319,414 h 458 m -392,-374.91757 v 444.74552"
      fill="none"
      stroke="#84b8c9"
      stroke-opacity="0.18"
@@ -284,7 +286,7 @@
      style="stroke:#ffffd5;stroke-opacity:1" />
   <g
      id="g2"
-     transform="matrix(0.91281063,0,0,0.91281063,109.91829,-20.374343)">
+     transform="matrix(1.0494858,0,0,1.0494858,55.252205,-36.174262)">
     <g
        id="g3"
        transform="translate(4.0208238,-32.16659)">
@@ -493,7 +495,7 @@
   <!-- A broad nasal bridge and two subtle muzzle lobes, like the reference. -->
   <!-- A pocket calculator makes the mascot recognisable as a maths app. -->
   <g
-     transform="matrix(1.6717922,-0.35535076,0.35535076,1.6717922,-206.76686,-293.94096)"
+     transform="matrix(1.6717922,-0.35535076,0.35535076,1.6717922,-211.35467,-290.27071)"
      id="g35">
     <rect
        x="65"
